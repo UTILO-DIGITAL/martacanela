@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marta Canela · Telas de la India</title>
+<!-- T1147 · La web de Marta, una sola página. Qué es y cómo se cambia: utilo-apps, clientes/telas/web-publica/README.md -->
+<meta name="description" content="Telas de la India. Fabrics from India.">
+<link rel="canonical" href="https://martacanela.com/">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta property="og:title" content="Marta Canela">
+<meta property="og:description" content="Telas de la India. Fabrics from India.">
+<meta property="og:url" content="https://martacanela.com/">
+<meta property="og:image" content="https://martacanela.com/telas/flores-azul.jpg">
+<style>
+@font-face{font-family:'Cormorant Garamond';font-weight:500;font-display:swap;src:url(letras/cormorant-500.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-weight:400 500;font-display:swap;src:url(letras/instrument-sans.woff2) format('woff2')}
+:root{color-scheme:light;--fondo:#FAFAF7;--tinta:#1C1B18}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--fondo);color:var(--tinta);font:18px/1.5 'Instrument Sans',system-ui,sans-serif}
+main{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(28px,4vw,64px)}
+h1{font:500 clamp(52px,6.2vw,96px)/.95 'Cormorant Garamond',Georgia,serif;margin:0}
+p{margin:0}
+p span{display:block;color:#5C594F}
+a{display:inline-block;padding:10px 0;font-weight:500;color:inherit;text-underline-offset:5px;text-decoration-thickness:1px}
+.legal{display:table;font-size:14px;font-weight:400;color:#5C594F}
+a:focus-visible{outline:2px solid #2F4A78;outline-offset:3px}
+.telas{display:flex}
+.telas i{flex:1;background:center/cover}
+@media(max-width:800px){
+body{display:flex;flex-direction:column}
+.telas{order:-1;height:56vh;height:56svh}
+.telas i:nth-child(n+4){display:none}
+main{flex:1;gap:24px;padding:28px 24px}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Marta<br>Canela</h1>
+  <div>
+    <p>Telas de la India <span lang="en">Fabrics from India</span></p>
+    <a href="mailto:hello@martacanela.com">hello@martacanela.com</a>
+    <a class="legal" href="aviso-legal.html">Aviso legal</a>
+  </div>
+</main>
+<div class="telas" role="img" aria-label="Cinco telas: flores en azul, dibujo ikat, rayas azules, bordado y flores en verde">
+  <i style="background-image:url(telas/flores-azul.jpg)"></i><i style="background-image:url(telas/ikat.jpg)"></i><i style="background-image:url(telas/rayas.jpg)"></i><i style="background-image:url(telas/bordado.jpg)"></i><i style="background-image:url(telas/flores-verde.jpg)"></i>
+</div>
+</body>
+</html>
