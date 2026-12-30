@@ -51,6 +51,8 @@ nucleo/secciones/pedir.js
 nucleo/secciones/perfil.js
 nucleo/supabase.js
 nucleo/uso.js
+portal/catalogo/index.html
+portal/catalogo/manifest.webmanifest
 portal/claude/index.html
 portal/index.html
 portal/manifest.webmanifest
@@ -94,9 +96,11 @@ telas/interesados/interesados.js
 telas/manifest.webmanifest
 telas/marca.css
 telas/mudanza.js
+telas/plataforma/catalogo/en-la-app.js
 telas/plataforma/catalogo/manifest.webmanifest
 telas/plataforma/claude/claude.css
 telas/plataforma/claude/claude.js
+telas/plataforma/en-marcha.js
 telas/plataforma/montaje.js
 telas/plataforma/qr/qr-telas.css
 telas/plataforma/qr/qr-telas.js
@@ -106,6 +110,7 @@ telas/plataforma/reunion/icono-180.png
 telas/plataforma/reunion/icono-192.png
 telas/plataforma/reunion/icono-512.png
 telas/plataforma/reunion/manifest.webmanifest
+telas/plataforma/reunion/precio-reunion.js
 telas/plataforma/reunion/qr.js
 telas/plataforma/reunion/reunion-marta.js
 telas/plataforma/reunion/reunion.css
@@ -119,6 +124,8 @@ telas/plataforma/tela/tela.css
 telas/plataforma/tela/tela.js
 telas/portada/portada.js
 telas/recomendar/recomendar.js
+telas/resumen/resumen.js
 telas/secciones/catalogo.js
 telas/secciones/equivalencia.js
 telas/secciones/precio.js
+telas/secciones/qr.js
