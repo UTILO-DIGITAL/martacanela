@@ -9,6 +9,7 @@ estilos/nucleo-2.css
 estilos/nucleo.css
 kanban4/tablas.js
 nucleo/acceso-supabase.js
+nucleo/bordes.js
 nucleo/buscar.js
 nucleo/diseno.js
 nucleo/elegir.js

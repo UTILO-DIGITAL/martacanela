@@ -363,6 +363,10 @@
   }
 
   if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { fila: fila, filaDato: filaDato, icono: icono, ICONOS: ICONOS, plano: plano, trozos: trozos, casaCodigo: casaCodigo, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, fallo: fallo, enClaro: enClaro, nombresDe: nombresDe, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas, repartoNovedades: repartoNovedades, escucharTodo: escucharTodo, valorOrden: valorOrden, tipoColumna: tipoColumna, siguienteSentido: siguienteSentido, ordenFilas: ordenFilas }; return; }
+  // T1242: sin zoom en ninguna plataforma. El iPhone no hace caso del viewport con el pellizco: se quita aquí, y el doble toque, en nucleo.css.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+    document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+  });
   var C = window.KANBAN || {};
   var CLAVE = 'nucleo_' + (C.clave || 'negocio');
   // Raíz de utilo-web (…/utilo-web/): de aquí cuelgan nucleo/, kanban4/, estilos/ y la carpeta de cada negocio.
@@ -1580,21 +1584,22 @@
    * URL; href, si el enlace lleva algo más para la sección (T0269: ?s=kanban&asignado=…).
    * T1085: al volver a una sección, sigue donde se dejó (cuánto se había bajado y lo que ella recuerda: ctx.recordar). Un
    * enlace que lleva algo más manda: esa vez no se pone nada de lo recordado.
+   * T1207: con encima (un enlace con data-encima, el de la ficha de una tarea), detrás se sigue viendo la sección de la que se
+   * viene, quieta y donde estaba, con su título y su sitio en el menú; de la nueva solo se ven sus ventanas (.n-sobre).
    */
-  function abrir(id, push, href) {
+  function abrir(id, push, href, encima) {
     var s = seccion(id) || menu()[0], antes = actual, yDeja = dejarSitio() ? sitios[antes].y : bajado();
     soltarSitio();
+    var fondo = encima && push && abierta && antes !== s.id ? fondoDe($('n-sec')) : null;
     var sitio = (!push || !conMas(href)) && sitios[s.id] || null;
     if (abierta && abierta.def && abierta.def.cerrar) { try { abierta.def.cerrar(); } catch (e) {} }
     abierta = null;
     oyentes[actual] = [];
     actual = s.id;
-    marcarMenu(s.enPerfil ? 'PERFIL' : s.id); // una sección de dentro de Perfil marca Perfil en el menú (T0269)
+    if (!fondo) marcarMenu(s.enPerfil ? 'PERFIL' : s.id); // una sección de dentro de Perfil marca Perfil en el menú (T0269)
     verMas(false);
     usar(function (u) { u.seccion(s.id, s.tituloUso || s.titulo); }); // T0682; T1119: con el título de siempre
-    $('n-titulo').textContent = s.titulo;
-    ponerAviso(s);
-    document.title = s.titulo + ' · ' + (C.nombreApp || cred.negocio || '');
+    if (!fondo) rotular(s);
     if (push) {
       // T0420: cuánto habías bajado donde estabas y de qué sección vienes, para que «atrás» (o «Volver a …» de la ficha de
       // una tarea abierta desde Para mí o Entregas) te deje donde estabas.
@@ -1602,24 +1607,58 @@
       history.pushState({ s: s.id, desde: antes && antes !== s.id ? antes : '' }, '', href && /^\?s=/.test(href) ? href : '?s=' + s.id.toLowerCase());
     }
     var st = history.state || {}, y = (!push && st.y !== undefined ? st.y : sitio && sitio.y) || 0;
-    window.scrollTo(0, 0); document.body.scrollTop = 0;
+    if (!fondo) { window.scrollTo(0, 0); document.body.scrollTop = 0; }
     // T0292: cada sección recibe un <main> nuevo, sin los oyentes que le pusieron las de antes (si no, un clic en otra
     // sección también lo atendía la anterior, y volver a una le duplicaba los suyos).
+    // T1218: y sin las clases que se puso la anterior: con la de Hoy (su ancho de lectura), Economía se quedaba estrecha.
     var viejo = $('n-sec'), el = viejo.cloneNode(false);
+    el.className = 'u-main n-main';
+    if (fondo) { el.classList.add('n-sobre'); el.appendChild(fondo); }
     viejo.parentNode.replaceChild(el, viejo);
+    if (fondo) bajarA(yDeja);
     if (s.propia) { el.innerHTML = htmlPerfil(); perfilSecciones(); correosPerfil(); avisosPerfil(); if (y) alSitio(s.id, y); return; }
     // T0229: mientras llega el JS de la sección, su esqueleto (una lista, lo más común); la hoja lo enseña pasados 150 ms.
-    el.innerHTML = esqueleto('lista');
+    if (!fondo) el.innerHTML = esqueleto('lista');
     cargar(s).then(function (def) {
       if (actual !== s.id) return;
       el.innerHTML = '';
       abierta = { id: s.id, def: def, recuerda: [], sitio: sitio };
       def.abrir(el, ctxDe(s));
+      // Al final y no al principio: si comparten algún id, el primero es el de la sección abierta.
+      if (fondo && el.classList.contains('n-sobre')) { el.appendChild(fondo); bajarA(yDeja); }
       if (y) alSitio(s.id, y);
     }, function () {
+      if (actual === s.id) quitarFondo();
       if (actual === s.id) el.innerHTML = '<p>No se ha podido cargar ' + texto(s.titulo) + '.</p><p class="u-nota">Comprueba la conexión y vuelve a abrir la sección.</p>';
     });
   }
+
+  /** El título de la sección, en la cabecera y en la pestaña, y su aviso. */
+  function rotular(s) {
+    $('n-titulo').textContent = s.titulo;
+    ponerAviso(s);
+    document.title = s.titulo + ' · ' + (C.nombreApp || cred.negocio || '');
+  }
+  /** T1207 · Lo que se ve de una sección, quieto (ni se toca ni se lee), para dejarlo detrás de una ficha; sin sus ventanas. */
+  function fondoDe(sec) {
+    var f = document.createElement('div');
+    f.className = sec.className + ' n-fondo';
+    f.setAttribute('aria-hidden', 'true'); f.setAttribute('inert', '');
+    f.innerHTML = sec.innerHTML;
+    [].forEach.call(f.querySelectorAll('.abierto'), function (x) { x.classList.remove('abierto'); });
+    return f;
+  }
+  /** T1207 · La sección abierta encima de otra pasa a verse entera (se ha cerrado su ficha sin volver atrás, o no la hay). */
+  function quitarFondo() {
+    var el = $('n-sec'), s = seccion(actual), f = el && el.querySelector('.n-fondo');
+    if (!s || !el || !el.classList.contains('n-sobre')) return;
+    el.classList.remove('n-sobre');
+    if (f) f.remove();
+    marcarMenu(s.enPerfil ? 'PERFIL' : s.id);
+    rotular(s);
+    bajarA(0);
+  }
+  function bajarA(y) { window.scrollTo(0, y); document.body.scrollTop = y; } // T0722 (R49): en el iPhone quien se desplaza es body
 
   function bajado() { return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0; }
   /**
@@ -1770,6 +1809,7 @@
       // T0420: la sección de la que vienes ({ id, titulo }, o null si se ha entrado directo) y volver a ella como estaba.
       desde: (function () { var d = history.state && history.state.desde, x = d && seccion(d); return x ? { id: x.id, titulo: x.titulo } : null; })(),
       volver: function () { history.back(); },
+      quitarFondo: function () { if (actual === s.id) quitarFondo(); }, // T1207
       recordar: function (de, claves) { return recordar(s.id, de, claves); }, // T1085
       disenoNuevo: NUEVO, // T1087
       alDia: function () { return alDia; }, // T0749: si el menú (secciones) ya lo ha dicho el motor en esta carga
@@ -1851,6 +1891,7 @@
       usoAhora = U.crear({
         app: c.uso.app, url: c.uso.url, clave: c.uso.clave, correo: c.correo, persona: c.persona, perfil: c.perfil, version: c.version, sinTexto: !!c.uso.sinTexto,
         aparato: U.aparato(navigator, window.innerWidth),
+        firmar: window.UG && window.UG.usoPase ? function () { return window.UG.usoPase(c.uso); } : null, // T1222: sin él (con motor), va sin firmar
         local: /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:'
       });
       usoCargando = false;
@@ -1871,7 +1912,7 @@
     setTimeout(function () {
       if (usoCargando !== c.correo) return;
       var sc = document.createElement('script');
-      sc.src = RAIZ + 'nucleo/uso.js?v=5'; // T1119: sin el texto de los avisos donde se pide (se arma aquí: la huella no lo cambia)
+      sc.src = RAIZ + 'nucleo/uso.js?v=6'; // T1222: con su pase (se arma aquí: la huella no lo cambia)
       sc.onload = listo;
       sc.onerror = function () { if (usoCargando === c.correo) { usoCargando = false; usoPend = []; } };
       document.head.appendChild(sc);
@@ -2301,7 +2342,7 @@
     // T1085: la sección en la que ya se está, tocada en el menú, sube al principio (si no llegó a cargar, se vuelve a abrir).
     var ya = a.getAttribute('data-sx') === actual && a.closest('.sx') && !conMas(a.getAttribute('href'));
     if (ya && (abierta || (seccion(actual) || {}).propia)) { alPrincipio(); return; }
-    abrir(a.getAttribute('data-sx'), true, a.getAttribute('href'));
+    abrir(a.getAttribute('data-sx'), true, a.getAttribute('href'), a.hasAttribute('data-encima'));
   });
   // T0685: ⌘K (Ctrl+K fuera del Mac) abre la búsqueda desde cualquier sección.
   document.addEventListener('keydown', function (e) {
@@ -2358,8 +2399,10 @@
       return;
     }
     // T0386: con la sesión de Supabase guardada pero sin saber aún quién eres (otro dispositivo, otra persona), se entra solo.
-    if (window.UG.supabase && window.UG.tieneSesion() && !(leer() || {}).persona) { cargando('Entrando…'); entrarYa(); return; }
-    if (new URLSearchParams(location.search).get('salir') !== null) {
+    // T1199: salvo si viene a cerrar la sesión (?salir), que si no volvía a entrar.
+    var sale = new URLSearchParams(location.search).get('salir') !== null;
+    if (!sale && window.UG.supabase && window.UG.tieneSesion() && !(leer() || {}).persona) { cargando('Entrando…'); entrarYa(); return; }
+    if (sale) {
       soltarTablas((leer() || {}).correo, true);  // T0275: la copia de quien sale no se queda en el dispositivo (T0273: ni la de «como»)
       borrar(); borrarComo(); window.UG.salir(); history.replaceState(null, '', location.pathname);
     }

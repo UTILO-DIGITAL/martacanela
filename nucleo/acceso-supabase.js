@@ -31,6 +31,16 @@
   // En el modo local, local.js pone C.supabaseLocal ({ url, clave, nombre }): el Supabase de npm run local.
   var ENTORNO = C.supabaseLocal ? 'local' : /\/dev-ramas?\//.test(location.pathname) ? 'dev' : 'prod';
   var RAMA = (/\/dev-ramas\/([^/]+)\//.exec(location.pathname) || [])[1] || '';     // T0441: la rama de dev-ramas/<rama>/
+  // T1202 · En producción, la app no se deja meter dentro de la página de otro (un botón invisible encima de «Aprobar»): se queda en
+  // blanco. GitHub Pages no deja mandar X-Frame-Options, así que se mira aquí.
+  if (ENTORNO === 'prod' && window.top && window.self && window.top !== window.self) {
+    var ajena = true;
+    try { ajena = window.top.location.origin !== location.origin; } catch (e) { /* de otro sitio: no se puede leer */ }
+    if (ajena) {
+      document.documentElement.style.display = 'none';
+      throw new Error('Esta app no se abre dentro de otra página.');
+    }
+  }
   var P = C.supabaseLocal || (M.supabase || {})[ENTORNO] || {};
   var URL_SB = String(P.url || '').replace(/\/+$/, '');
   var K = 'sb_' + (C.sesion || C.clave || 'negocio') + '_' + ENTORNO; // la sesión de este dispositivo; KANBAN.sesion (T1178), la de otra web del mismo sitio
@@ -244,7 +254,13 @@
       if (!correoValido(c)) return Promise.reject(new Error('Escribe el correo entero (nombre@dominio.com).'));
       return capa().rpc('anadir_correo', { correo: c });
     },
-    confirmar: function (c, k) { return capa().rpc('confirmar_correo', { correo: bajo(c), codigo: String(k == null ? '' : k).replace(/\s+/g, '') }); },
+    // T1221 · Dos pasos: la base apunta el intento y da un turno; con él, dice si el código vale (o lo dice ya, si no hay nada que probar).
+    confirmar: function (c, k) {
+      c = bajo(c);
+      return capa().rpc('confirmar_correo', { correo: c, codigo: String(k == null ? '' : k).replace(/\s+/g, '') }).then(function (r) {
+        return r && r.turno ? capa().rpc('confirmar_correo', { correo: c, turno: r.turno }) : r;
+      });
+    },
     quitar: function (c) { return capa().rpc('quitar_correo', { correo: bajo(c) }); }
   };
 
@@ -505,6 +521,19 @@
     var ps = m.directoPerfiles;
     return m.directo && (!Array.isArray(ps) || ps.some(function (p) { return mios.indexOf(p) >= 0; })) ? m.directo : null;
   }
+  /** T1226 · Las tablas que no ven todos los perfiles (montaje · directoSenal) no van en Realtime, que manda los borrados a cualquiera
+   *  con cuenta: se escucha al_dia.senales, que dice qué tabla ha cambiado. Quien pregunta por una no nota la diferencia. */
+  function conSenal(tablas, senal, alCambiar) {
+    var con = (tablas || []).filter(function (t) { return (senal || []).indexOf(t) >= 0; });
+    if (!con.length) return { tablas: tablas, alCambiar: alCambiar };
+    return {
+      tablas: tablas.filter(function (t) { return con.indexOf(t) < 0; }).concat('al_dia.senales'),
+      alCambiar: function (t, fila) {
+        if (t !== 'senales') return alCambiar(t, fila);
+        if (fila && con.indexOf(fila.tabla) >= 0) alCambiar(fila.tabla);
+      }
+    };
+  }
   /** T0829 · El título de una sección para quien entra: el de sus «titulos» si todos sus roles dicen el mismo (Ligas es
    *  «Mis partidos» para quien solo arbitra); si no, el de siempre. */
   function tituloDe(s, mios) {
@@ -568,6 +597,18 @@
     avisos: avisos,
     llamar: llamar,
     mirar: mirar, // T1125
+    /** T1222 · El pase del uso: lo firma la base de esta app con la sesión de quien entra y lo da por bueno el Supabase de Utilo
+     *  (functions/uso_pase). u: { app, url, clave }. → { pase, hasta (ms) }, o falla y el uso va sin firmar. */
+    usoPase: function (u) {
+      return capa().rpc('uso_pase', {}).then(function (pase) {
+        return fetch(String(u.url).replace(/\/$/, '') + '/functions/v1/uso_pase', {
+          method: 'POST', headers: { apikey: u.clave, 'Content-Type': 'application/json' }, body: JSON.stringify({ app: u.app, pase: pase })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('El pase del uso no vale (' + r.status + ').');
+          return r.json();
+        }).then(function (j) { return { pase: pase, hasta: Date.parse(j.hasta) }; });
+      });
+    },
     seccion: function (api, cuerpo, clave) {
       var quien = (leer() || {}).correo || ''; // T1186: de antes de pedir, que si no se puede renovar la sesión ya no está
       return llamar(api, cuerpo).catch(function (e) {
@@ -597,9 +638,10 @@
     capa: capa,
     /** T0386: avisos en directo de los cambios en unas tablas de la base (Realtime, con la sesión de quien ha entrado). */
     enDirecto: function (tablas, alCambiar) {
-      return window.US.directo({ url: URL_SB, clave: P.clave, token: token, tablas: tablas, alCambiar: alCambiar });
+      var s = conSenal(tablas, M.directoSenal, alCambiar);
+      return window.US.directo({ url: URL_SB, clave: P.clave, token: token, tablas: s.tablas, alCambiar: s.alCambiar });
     },
-    _: { alVolver: alVolver, sesionDe: sesionDe, entrar: entrar, token: token }
+    _: { conSenal: conSenal, alVolver: alVolver, sesionDe: sesionDe, entrar: entrar, token: token }
   };
   window.UG = S;
   // Si se vuelve de Google, nucleo.js espera a que la sesión esté guardada.
