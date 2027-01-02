@@ -19,7 +19,7 @@
   function texto(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function clave(ctx) { return 'nucleo_perfil_' + String(ctx.correo || ctx.persona || '').toLowerCase(); }
   function leer(ctx) { try { return JSON.parse(localStorage.getItem(clave(ctx)) || 'null'); } catch (e) { return null; } }
-  function guardar(ctx, d) { try { localStorage.setItem(clave(ctx), JSON.stringify(d)); } catch (e) {} }
+  function guardar(ctx, d) { try { localStorage.setItem(clave(ctx), JSON.stringify(d)); } catch (e) { /* el navegador no deja guardar: solo no se recuerda */ } }
 
   /* ---------- formato español ---------- */
 
@@ -203,7 +203,7 @@
       // T0273: quien administra puede entrar como otra persona (el marco abre la ventana); viéndola, solo volver a su cuenta.
       (ctx.como ? '<button type="button" class="u-btn" data-n-volver>Volver a mi cuenta</button>' :
         '<div class="n-botones">' + (ctx.verComo ? '<button type="button" class="u-btn" data-n-como>Entrar como otra persona</button>' : '') +
-        '<a class="u-btn" href="?salir">Cerrar sesión</a></div>' +
+        '<a class="u-btn" href="?salir" data-salir>Cerrar sesión</a></div>' +
         '<p class="u-nota">Al cerrar la sesión tendrás que volver a entrar con tu cuenta de Google.</p>') + '</section>';
   }
 

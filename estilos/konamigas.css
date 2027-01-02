@@ -749,6 +749,11 @@ body.u-con-barra .rp-toast { bottom: calc(var(--alto-barra, 64px) + var(--e2) + 
 .u .lg-msg { grid-column: 1 / -1; margin: 0; padding: var(--e2) var(--e3); border-radius: var(--radio); background: var(--color-superficie);
   border: 1px solid var(--color-linea); font-size: var(--letra); line-height: 1.5; white-space: pre-line; }
 .u .lg-msg b { color: var(--color-principal-oscuro); }
+/* T1246 · El mensaje para el grupo de capitanas: el botón de la liga y el mensaje, como se verá */
+.u .lg-grupo { margin: var(--e2) 0 0; }
+.u .lg-msg-grupo { margin: var(--e3) 0; padding: var(--e3); font-size: var(--letra-m); overflow-wrap: anywhere; }
+.u .lg-gr-mas { margin: var(--e4) 0 0; }
+.u .lg-gr-mas > summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 /* T0831 · «No pueden a esta hora»: las horas a las que sí pueden, las opciones en una columna, lo que no se propone y las horas
    a las que un equipo no puede nunca (en su ficha). */
 .u .lg-huecos.lg-una { grid-template-columns: minmax(0, 1fr); }
@@ -1506,8 +1511,22 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .tp-fa { padding: var(--e2) 0; }
 .u .tp-fa + .tp-fa { border-top: 1px solid var(--color-linea); }
 .u .tp-fa h4 { margin: 0; padding: var(--e1) 0; font: 700 var(--letra) / 1.4 var(--fuente-texto); }
+/* T1198 · Cuántas esperan a que abra una liga */
+.u .tp-esp { display: grid; grid-template-columns: auto repeat(4, 1fr); }
+.u .tp-esp > div { padding: var(--e3); }
+.u .tp-esp > div + div { border-left: 1px solid var(--color-linea); }
+.u .tp-esp strong { display: block; font: var(--peso-titulos) var(--letra-g) / 1.1 var(--fuente-titulos); }
+.u .tp-esp > div:first-child strong { font-size: var(--letra-g); }
+.u .tp-esp small { color: var(--color-suave); }
+@media (max-width: 699px) {
+  .u .tp-esp { grid-template-columns: 1fr 1fr; }
+  .u .tp-esp > div:first-child { grid-column: 1 / -1; }
+  .u .tp-esp > div + div { border-left: 0; border-top: 1px solid var(--color-linea); }
+  .u .tp-esp > div:nth-child(odd):not(:first-child) { border-left: 1px solid var(--color-linea); }
+}
 .u .tp-cuenta { margin-top: var(--e2); padding: var(--e3); background: var(--color-tarjeta, var(--color-bloque)); border-radius: var(--radio); }
 .u .tp-cuenta strong { display: block; font-size: var(--letra-g); }
+.u .tp-cuenta p:last-child { margin-bottom: 0; }
 .u .tp-otros > div { display: flex; align-items: center; gap: var(--e3); min-height: 44px; }
 .u .tp-otros > div b { margin-left: auto; }
 @media (min-width: 900px) {
@@ -1517,6 +1536,86 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .tp-fa { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: var(--e3); }
   .u .tp-fa h4 { padding-top: 9px; }
   .u .tp-fa > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--e3); }
+}
+/* T1249 · Inscripciones de una competición: plazas y dinero arriba; los equipos por lo que les falta (.ti-gr) o por noche (.ti-cols). */
+.u .ti-arriba { display: grid; gap: var(--e3); margin-bottom: var(--e4); }
+.u .ti-caja { padding: var(--e4); min-width: 0; }
+.u .ti-caja h3, .u .ti-col h3 { margin: 0; font: 700 var(--letra-m) / 1.3 var(--fuente-texto); }
+.u .ti-noche { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e1) var(--e3); align-items: center; width: calc(100% + 2 * var(--e2)); min-height: 52px; margin: 0 calc(-1 * var(--e2)); padding: var(--e2); background: none; border: 0; border-radius: var(--radio); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.u .ti-noche[aria-pressed="true"] { background: var(--color-tarjeta, var(--color-bloque)); box-shadow: inset 0 0 0 2px var(--color-texto); }
+.u .ti-noche b { font-weight: 700; }
+.u .ti-cu { text-align: right; }
+.u .ti-cu small { display: block; color: var(--color-suave); font-size: var(--letra-p); }
+.u .ti-barra { grid-column: 1 / -1; grid-row: 2; display: flex; height: 12px; border-radius: 3px; overflow: hidden; background: var(--color-linea); }
+.u .ti-barra i, .u .ti-ley i { background: var(--color-texto); }
+.u .ti-barra .p, .u .ti-ley .p { background: repeating-linear-gradient(135deg, var(--color-texto) 0 3px, var(--color-borde-campo) 3px 6px); }
+.u .ti-ley { display: flex; flex-wrap: wrap; gap: var(--e1) var(--e4); margin: var(--e2) 0 0; color: var(--color-suave); font-size: var(--letra-p); }
+.u .ti-ley i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -2px; }
+.u .ti-ley .l { background: var(--color-linea); }
+.u .ti-total { margin-top: var(--e2); font: var(--peso-titulos) var(--letra-g) / 1.2 var(--fuente-titulos); font-variant-numeric: tabular-nums; }
+.u .ti-caja > p { margin: 0 0 var(--e2); }
+.u .ti-din { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0; border-top: 1px solid var(--color-linea); }
+.u .ti-din b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.u .ti-din small { display: block; color: var(--color-suave); font-size: var(--letra-p); }
+.u .ti-mal { color: var(--color-error); }
+.u .ti-ojo, .u small.ti-ojo { color: var(--estado-pr); }
+.u .ti-bien { color: var(--estado-co); }
+.u small.ti-mal { color: var(--color-error); }
+.u .ti-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e4); margin-bottom: var(--e3); }
+.u .ti-mandos .aj5-busca { flex: 1 1 180px; max-width: 320px; }
+.u .ti-mandos .aj5-busca input { width: 100%; }
+.u .ti-gr { margin-bottom: var(--e3); }
+.u .ti-gr h3 { margin: 0; padding: 0 var(--e3); }
+.u .ti-gr .tp-ab { min-height: 56px; }
+.u .ti-gr .tp-ab i { order: 0; }
+.u .ti-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--e1) var(--e3); align-items: center; padding: var(--e2) var(--e3); border-top: 1px solid var(--color-linea); }
+.u .ti-fila b, .u .ti-pz b { display: block; font-weight: 600; }
+.u .ti-fila small, .u .ti-pz small { font-size: var(--letra-p); }
+.u .ti-fila small:not([class]), .u .ti-pz small:not([class]) { color: var(--color-suave); }
+.u .ti-eq { min-width: 0; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.u .ti-que, .u .ti-ju { text-align: right; }
+.u .ti-ju:empty { display: none; }
+.u .ti-ju { grid-column: 1 / -1; text-align: left; }
+.u .ti-acc { grid-column: 1 / -1; display: flex; gap: var(--e2); }
+.u .ti-acc:empty { display: none; }
+.u .ti-acc .u-btn { flex: 1; }
+.u .ti-cols { display: flex; align-items: flex-start; gap: var(--e3); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: var(--e2); overscroll-behavior-x: contain; }
+.u .ti-col { flex: 0 0 84%; scroll-snap-align: start; padding-top: var(--e3); }
+.u .ti-col h3, .u .ti-col > p { padding: 0 var(--e3); }
+.u .ti-col > p { margin: 0 0 var(--e2); color: var(--color-suave); }
+.u .ti-col h4 { margin: 0; padding: var(--e3) var(--e3) var(--e1); border-top: 2px solid var(--color-texto); font: 600 var(--letra) / 1.4 var(--fuente-texto); }
+.u .ti-pz { display: flex; gap: var(--e2); align-items: center; width: 100%; min-height: 48px; padding: var(--e1) var(--e3); background: none; border: 0; border-top: 1px solid var(--color-linea); color: inherit; font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+.u .ti-pz > i { flex: none; width: 20px; color: var(--color-suave); font-style: normal; font-size: var(--letra-p); text-align: right; }
+.u .ti-pz > span { min-width: 0; overflow-wrap: anywhere; }
+.u .ti-libre { border-top-style: dashed; color: var(--color-suave); cursor: default; }
+.u .ti-lado > .u-ventana { align-content: start; }
+.u .ti-lado .aj5-atras { justify-self: start; align-self: flex-start; }
+.u .ti-pasos { list-style: none; margin: 0; padding: 0; }
+.u .ti-pasos li { position: relative; display: flex; gap: var(--e3); padding-bottom: var(--e4); }
+.u .ti-pasos li:not(:last-child)::before { content: ""; position: absolute; left: 9px; top: 22px; bottom: -2px; width: 2px; background: var(--color-linea); }
+.u .ti-pasos i { flex: none; position: relative; width: 20px; height: 20px; margin-top: 1px; border: 2px solid var(--color-borde-campo); border-radius: 50%; }
+.u .ti-pasos b { display: block; font-weight: 600; }
+.u .ti-pasos small { color: var(--color-suave); font-size: var(--letra); }
+.u .ti-pasos .ok i { border-color: var(--estado-co); background: var(--estado-co); }
+.u .ti-pasos .ok i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 9px; height: 5px; border: solid var(--color-superficie); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.u .ti-pasos .toca i { border-color: var(--estado-pr); background: radial-gradient(var(--estado-pr) 40%, transparent 45%); }
+.u .ti-pasos .toca small { color: var(--estado-pr); }
+@media (hover: hover) { .u .ti-noche:hover, .u button.ti-pz:hover { background: var(--color-tarjeta, var(--color-bloque)); } .u .ti-eq:hover b { text-decoration: underline; } }
+@media (min-width: 700px) {
+  .u .ti-arriba { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+  .u .ti-noche { grid-template-columns: 110px minmax(0, 1fr) minmax(118px, auto); }
+  .u .ti-barra { grid-column: auto; grid-row: auto; }
+  .u .ti-col { flex: 1 0 240px; max-width: 420px; }
+  .u .u-velo.ti-lado { padding: 0; align-items: stretch; justify-content: flex-end; }
+  .u .u-velo.ti-lado > .u-ventana { width: 440px; max-width: 100%; height: 100%; max-height: none; margin: 0; border-radius: 0; overflow-y: auto; }
+}
+@media (min-width: 1000px) {
+  .u .ti-fila { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, .9fr) 250px; padding: var(--e1) var(--e3); min-height: 52px; }
+  .u .ti-que { text-align: left; }
+  .u .ti-ju, .u .ti-acc { grid-column: auto; }
+  .u .ti-ju:empty, .u .ti-acc:empty { display: block; }
+  .u .ti-acc { justify-content: flex-end; }
+  .u .ti-acc .u-btn { flex: none; }
 }
 .u .aj5-traer { max-width: 640px; }
 @media (min-width: 900px) {
@@ -2637,6 +2736,27 @@ body.va-mirando .sx:not(.va-sx) { display: none; }
 /* T1125 · «Ver lo que ve»: qué botones tiene esa persona en una ficha, el compromiso en una línea y las filas que abren un partido. */
 .u .va-tiene { margin: var(--e4) 0 0; padding: var(--e2) var(--e3); border-left: 4px solid var(--color-linea); color: var(--color-suave); font-size: var(--letra); line-height: 1.5; }
 .u .va-tiene b { color: var(--color-texto); }
+
+/* T1254 · Ligas: quién va de cada equipo (una barra que se abre) y lo que pide una capitana, en la ficha del partido */
+.u .lg-van { margin: var(--e4) 0; }
+.u .lg-van:empty, .u .lg-piden:empty { display: none; }
+.u .lg-va + .lg-va { margin-top: var(--e2); }
+.u .lg-va { border: 1px solid var(--color-linea); border-radius: var(--radio); background: var(--color-superficie); }
+.u .lg-va summary { position: relative; display: grid; gap: var(--e1); min-height: 56px; align-content: center; padding: var(--e2) 44px var(--e2) var(--e3); cursor: pointer; list-style: none; }
+.u .lg-va summary::-webkit-details-marker { display: none; }
+.u .lg-va summary::after { content: ''; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.u .lg-va[open] summary::after { margin-top: -2px; transform: rotate(225deg); }
+.u .lg-va summary:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: 2px; border-radius: var(--radio); }
+.u .lg-va-t { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--e3); }
+.u .lg-va-t strong { font-size: var(--letra-m); }
+.u .lg-va-b { display: block; height: 10px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--color-texto) 10%, var(--color-superficie)); }
+.u .lg-va-b i { display: block; height: 100%; border-radius: 3px; background: var(--color-principal-oscuro); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-texto) 35%, transparent); }
+.u .lg-va dl { margin: 0; padding: 0 var(--e3) var(--e3); display: grid; gap: var(--e2); }
+.u .lg-va dt { color: var(--color-suave); font-size: var(--letra); }
+.u .lg-va dd { margin: 0; overflow-wrap: anywhere; }
+.u .lg-pide { margin: 0 0 var(--e4); padding: var(--e3); border-radius: var(--radio); background: color-mix(in srgb, var(--estado-pr) 10%, var(--color-superficie)); display: grid; gap: var(--e2); }
+.u .lg-pide p, .u .lg-cita { margin: 0; overflow-wrap: anywhere; }
+.u .lg-pide .n-botones { margin: 0; }
 .u .hy-hoy.hy-ligas { max-width: none; }
 .u .hy-ligas .filtros { padding-left: 0; padding-right: 0; }
 @media (min-width: 1000px) { .u .hy-ligas .lg-cuerpo { padding-top: var(--e3); } }
@@ -2912,8 +3032,7 @@ body.va-mirando .sx:not(.va-sx) { display: none; }
 
 /* T1244 · Ligas para árbitros y gestores: «Tus partidos» y las listas con las camisetas de la web pública. */
 .u .lg-vista { max-width: 30rem; }
-.u .lg-cam { display: block; width: 38px; height: 34px; margin: 0 auto var(--e1); }
-.u .lg-cam-sin path { fill: var(--color-linea); }
+.u .lg-pl > .kc, .u .lg-pv > .kc, .u .lg-duelo .kc { width: 38px; margin: 0 auto var(--e1); }
 .u .lg-par { grid-template-columns: minmax(0, 1fr) minmax(84px, auto) minmax(0, 1fr); grid-template-areas: "l c v" "a a a"; align-items: start; padding: var(--e3) var(--e2); text-align: center; }
 .u .lg-par .lg-pl, .u .lg-par .lg-pv { display: block; text-align: center; font-size: var(--letra); }
 .u .lg-par .lg-pc { display: flex; flex-direction: column; align-items: center; align-self: center; min-width: 0; padding: 0; background: none; color: inherit; }
@@ -2936,7 +3055,7 @@ body.va-mirando .sx:not(.va-sx) { display: none; }
 .u .lg-tus .lg-lista { display: block; }
 .u .lg-duelo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--e2); margin: var(--e3) 0 0; text-align: center; font-size: var(--letra); }
 .u .lg-duelo > span > b { overflow-wrap: anywhere; }
-.u .lg-duelo .lg-cam { width: 60px; height: 54px; }
+.u .lg-duelo .kc { width: 60px; }
 .u .lg-duelo .lg-med { display: flex; flex-direction: column; align-items: center; }
 .u .lg-duelo .lg-med b { font: 800 var(--tam-display)/1.1 var(--fuente-titulos); color: var(--color-destacado); }
 .u .lg-abre:focus-visible, .u .lg-gest:focus-visible, .u .lg-pill:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: -3px; }

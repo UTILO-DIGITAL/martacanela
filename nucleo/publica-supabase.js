@@ -106,13 +106,14 @@
       aviso: aviso,
       ponerTitulo: function (t) { var h = $('pub-titulo'); if (h && !C.palabra) h.textContent = t; },
       abierta: function () { return true; },
+      servidor: String(P.url).replace(/\/$/, '') + '/functions/v1/', // T1216 · las funciones del servidor que se pueden abrir sin entrar
       enDirecto: null
     };
     if (PROPIA) PROPIA.abrir($('pub'), ctx, DEF); else DEF.abrir($('pub'), ctx);
     // Sin entrar no hay Realtime: mientras se mira, se pone al día cada poco (tablas.js solo repinta si algo ha cambiado).
     setInterval(function () {
       if (document.visibilityState !== 'visible') return;
-      T.refrescar(Object.keys((M.esquema || {}).tablas || {}), true).catch(function () {});
+      T.refrescar(Object.keys((M.esquema || {}).tablas || {}), true).catch(function () { /* ya se pondrá al día en la siguiente */ });
     }, CADA);
   }
 

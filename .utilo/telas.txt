@@ -97,6 +97,7 @@ telas/interesados/interesados.js
 telas/manifest.webmanifest
 telas/marca.css
 telas/mudanza.js
+telas/plataforma/al-salir.js
 telas/plataforma/catalogo/en-la-app.js
 telas/plataforma/catalogo/manifest.webmanifest
 telas/plataforma/claude/claude.css
